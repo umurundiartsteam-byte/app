@@ -1,0 +1,815 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Registry document identifying a verified administrator UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "grantedBy", "createdAt"]
+    },
+    "MemberPublic": {
+      "title": "MemberPublic",
+      "description": "Non-PII public profile and artistic identity of a club member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 40 },
+        "memberCode": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-z0-9_\\-]+$" },
+        "roleSlugs": { "type": "array", "maxLength": 12 },
+        "status": { "type": "string", "enum": ["active", "pending", "inactive", "rejected", "suspended"] },
+        "department": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "discipline": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "photoUrl": { "type": "string", "maxLength": 180000 },
+        "coverPhotoUrl": { "type": "string", "maxLength": 180000 },
+        "achievements": { "type": "array", "maxLength": 16 },
+        "privacyProfile": { "type": "string", "enum": ["public", "members"] },
+        "followersCount": { "type": "number" },
+        "isArtist": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "joinedDate": { "type": "string", "maxLength": 32 },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "memberCode", "role", "status", "department", "discipline", "bio", "photoUrl", "isArtist", "isFeatured", "joinedDate", "createdAt", "updatedAt"]
+    },
+    "MemberPrivate": {
+      "title": "MemberPrivate",
+      "description": "Strictly isolated PII contact data for a member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "phone", "address", "updatedAt"]
+    },
+    "MembershipRequest": {
+      "title": "MembershipRequest",
+      "description": "Application submitted by a user requesting official club membership.",
+      "type": "object",
+      "properties": {
+        "applicantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "discipline": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "motivation": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantUid", "fullName", "department", "discipline", "motivation", "status", "reviewNote", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Community social network publication.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "authorDiscipline": { "type": "string", "maxLength": 60 },
+        "authorPhotoUrl": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["Slam", "Poetry", "Theatre", "Music", "Dance", "Visual Arts", "Community", "News", "Events", "Announcement", "Opportunities", "Official", "Partnership", "Creation"] },
+        "visibility": { "type": "string", "enum": ["public", "members", "private", "department"] },
+        "imageUrl": { "type": "string", "maxLength": 180000 },
+        "mediaUrls": { "type": "array", "maxLength": 6 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "audioUrl": { "type": "string", "maxLength": 500 },
+        "documentUrl": { "type": "string", "maxLength": 500 },
+        "documentName": { "type": "string", "maxLength": 140 },
+        "mentions": { "type": "array", "maxLength": 12 },
+        "targetDepartment": { "type": "string", "maxLength": 60 },
+        "postType": { "type": "string", "enum": ["post", "photo", "video", "audio", "document", "event", "announcement", "opportunity", "partnership", "creation"] },
+        "isOfficial": { "type": "boolean" },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "rejected"] },
+        "hashtags": { "type": "array", "maxLength": 10 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorDiscipline", "authorPhotoUrl", "content", "category", "visibility", "imageUrl", "hashtags", "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Single user like record on a post.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment or reply belonging to a community post.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "parentCommentId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "text", "parentCommentId", "createdAt"]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "User-submitted moderation report for inappropriate posts or comments.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["post", "comment"] },
+        "postId": { "type": "string", "maxLength": 128 },
+        "commentId": { "type": "string", "maxLength": 128 },
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "reporterName": { "type": "string", "maxLength": 100 },
+        "reason": { "type": "string", "maxLength": 80 },
+        "details": { "type": "string", "maxLength": 500 },
+        "targetSnippet": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "dismissed", "action_taken"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "postId", "reporterUid", "reporterName", "reason", "details", "targetSnippet", "status", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directed follow relationship between members.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string", "maxLength": 128 },
+        "followingUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "followingUid", "createdAt"]
+    },
+    "EventItem": {
+      "title": "EventItem",
+      "description": "Artistic event, festival, rehearsal, or club meeting.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["event", "festival", "meeting", "rehearsal", "workshop"] },
+        "description": { "type": "string", "maxLength": 1500 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "date": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "time": { "type": "string", "maxLength": 24 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "organizerName": { "type": "string", "maxLength": 100 },
+        "budgetFbu": { "type": "number" },
+        "attendeesCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["upcoming", "ongoing", "completed", "cancelled"] },
+        "visibility": { "type": "string", "enum": ["public", "members"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "description", "location", "date", "time", "coverUrl", "organizerName", "budgetFbu", "attendeesCount", "status", "visibility", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Member RSVP or QR attendance check-in record for an event or meeting.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["registered", "present", "excused", "absent"] },
+        "method": { "type": "string", "enum": ["rsvp", "qr", "manual"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "memberName", "status", "method", "note", "updatedAt"]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Club artistic project or music production track.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["project", "music"] },
+        "department": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "leaderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "artistName": { "type": "string", "maxLength": 100 },
+        "budgetFbu": { "type": "number" },
+        "progress": { "type": "number" },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["planning", "in_progress", "recording", "mixing", "review", "completed"] },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "department", "description", "leaderName", "artistName", "budgetFbu", "progress", "deadline", "status", "coverUrl", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AnnouncementItem": {
+      "title": "AnnouncementItem",
+      "description": "Official announcement, presidential notice, urgent message, or cultural news article.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "kind": { "type": "string", "enum": ["announcement", "presidential", "urgent", "meeting", "warning", "news"] },
+        "priority": { "type": "string", "enum": ["normal", "high", "urgent"] },
+        "body": { "type": "string", "minLength": 5, "maxLength": 2500 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "audience": { "type": "string", "enum": ["public", "members"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "kind", "priority", "body", "coverUrl", "authorUid", "authorName", "audience", "createdAt", "updatedAt"]
+    },
+    "FinanceTx": {
+      "title": "FinanceTx",
+      "description": "Protected financial ledger entry denominated in Burundian Francs (FBu).",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["income", "expense", "donation", "contribution"] },
+        "amountFbu": { "type": "number" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "counterparty": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 32 },
+        "recordedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "amountFbu", "category", "description", "counterparty", "date", "recordedBy", "createdAt"]
+    },
+    "PartnerItem": {
+      "title": "PartnerItem",
+      "description": "Sponsor or cultural partner organization.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tier": { "type": "string", "enum": ["Strategic", "Cultural", "Sponsor", "Community"] },
+        "focus": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["active", "pending", "inactive"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "tier", "focus", "status", "createdBy", "createdAt"]
+    },
+    "DocumentItem": {
+      "title": "DocumentItem",
+      "description": "Organizational archive document entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Governance", "Reports", "Contracts", "Press", "Finance", "Artistic"] },
+        "summary": { "type": "string", "maxLength": 600 },
+        "fileType": { "type": "string", "maxLength": 16 },
+        "fileUrl": { "type": "string", "maxLength": 500 },
+        "uploadedByName": { "type": "string", "maxLength": 100 },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "summary", "fileType", "fileUrl", "uploadedByName", "uploadedBy", "createdAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Photo or video showcase item in the artistic gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "album": { "type": "string", "maxLength": 80 },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "category": { "type": "string", "maxLength": 60 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "album", "mediaType", "category", "mediaUrl", "caption", "uploadedBy", "createdAt"]
+    },
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "Action item assigned within a commission or department.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "department": { "type": "string", "maxLength": 60 },
+        "assigneeName": { "type": "string", "maxLength": 100 },
+        "assigneeUid": { "type": "string", "maxLength": 128 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "done"] },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "department", "assigneeName", "assigneeUid", "priority", "status", "dueDate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MessageItem": {
+      "title": "MessageItem",
+      "description": "Internal group channel or direct message.",
+      "type": "object",
+      "properties": {
+        "channel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "visibility": { "type": "string", "enum": ["channel", "direct"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channel", "senderUid", "senderName", "recipientUid", "text", "visibility", "createdAt"]
+    },
+    "BrandingSettings": {
+      "title": "BrandingSettings",
+      "description": "Official organization branding and custom uploaded logo settings.",
+      "type": "object",
+      "properties": {
+        "orgName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 180000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgName", "tagline", "logoUrl", "updatedBy", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User-scoped activity notification record.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["like", "comment", "message", "membership", "event", "announcement", "role_change", "account_status", "permissions"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 300 },
+        "targetView": { "type": "string", "maxLength": 40 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "actorName", "type", "title", "body", "targetView", "isRead", "createdAt"]
+    },
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "Saved/bookmarked community publication belonging to a user.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "postId", "createdAt"]
+    },
+    "AuditLogItem": {
+      "title": "AuditLogItem",
+      "description": "Immutable administrative action log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetLabel": { "type": "string", "maxLength": 160 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "previousRole": { "type": "string", "maxLength": 160 },
+        "newRole": { "type": "string", "maxLength": 160 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "action", "targetType", "targetLabel", "createdAt"]
+    },
+    "EventReport": {
+      "title": "EventReport",
+      "description": "Post-event or meeting summary report.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "actualAttendance": { "type": "number" },
+        "actualExpenseFbu": { "type": "number" },
+        "highlights": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "summary", "actualAttendance", "actualExpenseFbu", "highlights", "createdAt"]
+    },
+    "RoleDefinition": {
+      "title": "RoleDefinition",
+      "description": "Dynamic RBAC role with assigned granular permission slugs.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-z0-9_]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "permissions": { "type": "array", "maxLength": 100 },
+        "isSystemRole": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "permissions", "isSystemRole", "isActive", "createdAt", "updatedAt"]
+    },
+    "UserRoleAssignment": {
+      "title": "UserRoleAssignment",
+      "description": "Multi-role assignment record keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roleSlugs": { "type": "array", "maxLength": 12 },
+        "assignedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "roleSlugs", "assignedBy", "updatedAt"]
+    },
+    "AccountStatusHistory": {
+      "title": "AccountStatusHistory",
+      "description": "Immutable history of account status, role, and permission changes.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "changeType": { "type": "string", "enum": ["status_change", "role_change", "permission_change"] },
+        "previousValue": { "type": "string", "maxLength": 200 },
+        "newValue": { "type": "string", "maxLength": 200 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "targetName", "actorUid", "actorName", "changeType", "previousValue", "newValue", "reason", "createdAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Owner-private UAT AI assistant conversation thread.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "language": { "type": "string", "enum": ["en", "fr", "rn"] },
+        "modeId": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "language", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Owner-private message inside a UAT AI conversation.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "modeId": { "type": "string", "maxLength": 60 },
+        "citations": { "type": "array", "maxLength": 10 },
+        "socialPostIds": { "type": "array", "maxLength": 6 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "role", "content", "createdAt"]
+    },
+    "AiUsageLog": {
+      "title": "AiUsageLog",
+      "description": "Privacy-safe UAT AI usage metadata record without prompt content.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "roleSummary": { "type": "string", "maxLength": 120 },
+        "language": { "type": "string", "enum": ["en", "fr", "rn"] },
+        "modeId": { "type": "string", "maxLength": 60 },
+        "estimatedInputTokens": { "type": "number" },
+        "estimatedOutputTokens": { "type": "number" },
+        "estimatedCostUsd": { "type": "number" },
+        "unanswered": { "type": "boolean" },
+        "queryTopic": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "roleSummary", "language", "createdAt"]
+    },
+    "AiMode": {
+      "title": "AiMode",
+      "description": "Specialized UAT AI assistant mode definition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 100 },
+        "shortLabel": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 400 },
+        "accessLevel": { "type": "string", "enum": ["public", "members", "officers", "admin"] },
+        "enabled": { "type": "boolean" },
+        "requiresAuth": { "type": "boolean" }
+      },
+      "required": ["id", "name", "description", "accessLevel", "enabled"]
+    },
+    "AiKnowledgeDocument": {
+      "title": "AiKnowledgeDocument",
+      "description": "Curated organizational knowledge entry with approval workflow status.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "content": { "type": "string", "minLength": 5, "maxLength": 15000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "source": { "type": "string", "maxLength": 120 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "publicationDate": { "type": "string", "maxLength": 40 },
+        "uploadDate": { "type": "string", "maxLength": 40 },
+        "verificationStatus": { "type": "string", "enum": ["pending_review", "verified", "rejected", "indexed"] },
+        "language": { "type": "string", "enum": ["en", "fr", "rn", "multi"] },
+        "accessLevel": { "type": "string", "enum": ["public", "members", "officers", "admin"] },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "category", "source", "sourceUrl", "verificationStatus", "language", "accessLevel", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AiKnowledgeChunk": {
+      "title": "AiKnowledgeChunk",
+      "description": "Indexed RAG chunk derived from a verified knowledge document.",
+      "type": "object",
+      "properties": {
+        "documentId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 60 },
+        "source": { "type": "string", "maxLength": 120 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "maxLength": 3000 },
+        "accessLevel": { "type": "string", "enum": ["public", "members", "officers", "admin"] },
+        "language": { "type": "string", "enum": ["en", "fr", "rn", "multi"] },
+        "chunkIndex": { "type": "number" },
+        "embedding": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["documentId", "title", "content", "accessLevel", "chunkIndex", "updatedAt"]
+    },
+    "AiSocialPost": {
+      "title": "AiSocialPost",
+      "description": "Verified indexed official Instagram or Facebook post with exact publication URL.",
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "enum": ["instagram", "facebook"] },
+        "postId": { "type": "string", "maxLength": 128 },
+        "postUrl": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "title": { "type": "string", "maxLength": 180 },
+        "caption": { "type": "string", "maxLength": 4000 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "mediaUrl": { "type": "string", "maxLength": 180000 },
+        "publicationDate": { "type": "string", "maxLength": 40 },
+        "indexedAt": { "type": "string", "maxLength": 40 },
+        "verificationStatus": { "type": "string", "enum": ["pending_review", "verified", "rejected", "indexed"] },
+        "sourceAccount": { "type": "string", "maxLength": 120 },
+        "tags": { "type": "array", "maxLength": 12 },
+        "engagementSummary": { "type": "string", "maxLength": 300 },
+        "isAvailable": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platform", "postUrl", "caption", "verificationStatus", "sourceAccount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AiSource": {
+      "title": "AiSource",
+      "description": "Official knowledge source status and sync tracking.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["website", "instagram", "facebook", "documents", "database"] },
+        "url": { "type": "string", "maxLength": 500 },
+        "syncStatus": { "type": "string", "enum": ["ready", "syncing", "api_unconfigured", "error", "manual_only"] },
+        "lastSyncAt": { "type": "string", "maxLength": 40 },
+        "indexedCount": { "type": "number" },
+        "errorMessage": { "type": "string", "maxLength": 400 },
+        "autoEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "url", "syncStatus", "indexedCount", "updatedAt"]
+    },
+    "AiSourceSyncLog": {
+      "title": "AiSourceSyncLog",
+      "description": "Immutable synchronization log entry for an official knowledge source.",
+      "type": "object",
+      "properties": {
+        "sourceId": { "type": "string", "maxLength": 128 },
+        "sourceName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["success", "partial", "unconfigured", "error"] },
+        "itemsProcessed": { "type": "number" },
+        "message": { "type": "string", "maxLength": 400 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sourceId", "sourceName", "status", "itemsProcessed", "message", "actorUid", "createdAt"]
+    },
+    "AiFeedback": {
+      "title": "AiFeedback",
+      "description": "Helpful/not helpful response feedback submitted by users.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "modeId": { "type": "string", "maxLength": 60 },
+        "rating": { "type": "string", "enum": ["helpful", "not_helpful"] },
+        "comment": { "type": "string", "maxLength": 400 },
+        "language": { "type": "string", "enum": ["en", "fr", "rn"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "modeId", "rating", "language", "createdAt"]
+    },
+    "AiSettings": {
+      "title": "AiSettings",
+      "description": "Global server-enforced UAT AI configuration (no API keys stored here).",
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "model": { "type": "string", "enum": ["gemini-helium", "gemini-3.5-flash-lite"] },
+        "allowPublicAccess": { "type": "boolean" },
+        "allowInternalAccess": { "type": "boolean" },
+        "disabledModes": { "type": "array", "maxLength": 20 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["enabled", "model", "allowPublicAccess", "allowInternalAccess", "updatedBy", "updatedAt"]
+    },
+    "AiDocumentReview": {
+      "title": "AiDocumentReview",
+      "description": "Audit trail for administrator verification decisions on knowledge entries.",
+      "type": "object",
+      "properties": {
+        "documentId": { "type": "string", "maxLength": 128 },
+        "documentType": { "type": "string", "enum": ["knowledge", "social_post"] },
+        "reviewerUid": { "type": "string", "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 100 },
+        "decision": { "type": "string", "enum": ["verified", "rejected", "indexed"] },
+        "note": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["documentId", "documentType", "reviewerUid", "decision", "createdAt"]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "Financial contribution record via Lumicash (FBu) or Bitcoin Lightning (sats).",
+      "type": "object",
+      "properties": {
+        "donorName": { "type": "string", "maxLength": 120 },
+        "donorEmail": { "type": "string", "maxLength": 160 },
+        "anonymous": { "type": "boolean" },
+        "showPublicly": { "type": "boolean" },
+        "paymentMethod": { "type": "string", "enum": ["lumicash", "lightning"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["FBU", "SATS"] },
+        "amountSats": { "type": "number" },
+        "amountFbu": { "type": "number" },
+        "transactionReference": { "type": "string", "maxLength": 160 },
+        "paymentStatus": { "type": "string", "enum": ["pending", "verified", "rejected", "expired", "failed"] },
+        "paymentProvider": { "type": "string", "maxLength": 60 },
+        "paymentInvoice": { "type": "string", "maxLength": 2000 },
+        "paymentHash": { "type": "string", "maxLength": 160 },
+        "invoiceExpiration": { "type": "string", "maxLength": 80 },
+        "proofUrl": { "type": "string", "maxLength": 180000 },
+        "publicMessage": { "type": "string", "maxLength": 500 },
+        "statusToken": { "type": "string", "maxLength": 120 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorName", "donorEmail", "anonymous", "showPublicly", "paymentMethod", "amount", "currency", "amountSats", "amountFbu", "transactionReference", "paymentStatus", "paymentProvider", "paymentInvoice", "invoiceExpiration", "publicMessage", "createdAt"]
+    },
+    "DonationSettings": {
+      "title": "DonationSettings",
+      "description": "Public non-secret donation configuration managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "lumicashEnabled": { "type": "boolean" },
+        "lumicashNumber": { "type": "string", "maxLength": 40 },
+        "lumicashMerchantCode": { "type": "string", "maxLength": 60 },
+        "lumicashAccountName": { "type": "string", "maxLength": 120 },
+        "lumicashInstructions": { "type": "string", "maxLength": 1500 },
+        "lightningEnabled": { "type": "boolean" },
+        "lightningProvider": { "type": "string", "enum": ["none", "blink", "btcpay", "lnbits"] },
+        "publicDonationMessage": { "type": "string", "maxLength": 800 },
+        "supportedProjects": { "type": "array", "maxLength": 20 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lumicashEnabled", "lumicashNumber", "lumicashAccountName", "lightningEnabled", "lightningProvider", "updatedBy", "updatedAt"]
+    },
+    "DonationReport": {
+      "title": "DonationReport",
+      "description": "Approved public transparency and donation utilization report.",
+      "type": "object",
+      "properties": {
+        "reportingPeriod": { "type": "string", "maxLength": 120 },
+        "totalFbu": { "type": "number" },
+        "totalSats": { "type": "number" },
+        "verifiedDonationCount": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "reportDocument": { "type": "string", "maxLength": 500 },
+        "conversionNote": { "type": "string", "maxLength": 400 },
+        "publicationStatus": { "type": "string", "enum": ["draft", "published"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportingPeriod", "totalFbu", "totalSats", "verifiedDonationCount", "publicationStatus", "createdBy", "createdAt"]
+    },
+    "DonationPublicStats": {
+      "title": "DonationPublicStats",
+      "description": "Verified aggregate totals shown on the public transparency board (separate FBu and sats).",
+      "type": "object",
+      "properties": {
+        "totalFbu": { "type": "number" },
+        "totalSats": { "type": "number" },
+        "verifiedDonationCount": { "type": "number" },
+        "verifiedLumicashCount": { "type": "number" },
+        "verifiedLightningCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalFbu", "totalSats", "verifiedDonationCount", "updatedAt"]
+    },
+    "DonationPublicSupporter": {
+      "title": "DonationPublicSupporter",
+      "description": "Verified non-anonymous supporter credit with explicit public consent (no email or payment reference).",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "maxLength": 100 },
+        "paymentMethod": { "type": "string", "enum": ["lumicash", "lightning"] },
+        "amountFbu": { "type": "number" },
+        "amountSats": { "type": "number" },
+        "publicMessage": { "type": "string", "maxLength": 400 },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "paymentMethod", "amountFbu", "amountSats", "verifiedAt"]
+    },
+    "DonationErrorLog": {
+      "title": "DonationErrorLog",
+      "description": "Restricted log of donation payment provider or verification errors.",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "maxLength": 60 },
+        "stage": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "maxLength": 500 },
+        "donationId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["provider", "stage", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Verified administrator role registry." },
+    "/roles/{roleId}": { "schema": { "$ref": "#/entities/RoleDefinition" }, "description": "Dynamic system and custom RBAC role definitions." },
+    "/user_roles/{uid}": { "schema": { "$ref": "#/entities/UserRoleAssignment" }, "description": "Multi-role assignments per user UID." },
+    "/account_status_history/{entryId}": { "schema": { "$ref": "#/entities/AccountStatusHistory" }, "description": "Immutable account status and role transition history." },
+    "/members/{uid}": { "schema": { "$ref": "#/entities/MemberPublic" }, "description": "Public artistic profiles for approved and registered members." },
+    "/members/{uid}/private/contact": { "schema": { "$ref": "#/entities/MemberPrivate" }, "description": "Strictly isolated PII contact data for each member." },
+    "/membershipRequests/{requestId}": { "schema": { "$ref": "#/entities/MembershipRequest" }, "description": "Pending and reviewed membership applications." },
+    "/posts/{postId}": { "schema": { "$ref": "#/entities/Post" }, "description": "Community social network feed publications." },
+    "/posts/{postId}/likes/{uid}": { "schema": { "$ref": "#/entities/PostLike" }, "description": "Unique per-user likes for a publication." },
+    "/posts/{postId}/comments/{commentId}": { "schema": { "$ref": "#/entities/PostComment" }, "description": "Comments and nested replies on a publication." },
+    "/content_reports/{reportId}": { "schema": { "$ref": "#/entities/ContentReport" }, "description": "User-submitted moderation reports for posts and comments." },
+    "/follows/{followId}": { "schema": { "$ref": "#/entities/Follow" }, "description": "Member follow relationships for social profiles." },
+    "/events/{eventId}": { "schema": { "$ref": "#/entities/EventItem" }, "description": "Cultural events, festivals, rehearsals, workshops, and meetings." },
+    "/events/{eventId}/attendance/{uid}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "RSVP and QR attendance check-in records." },
+    "/projects/{projectId}": { "schema": { "$ref": "#/entities/ProjectItem" }, "description": "Projects and music production tracks." },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/AnnouncementItem" }, "description": "Official communications, presidential notices, and cultural news." },
+    "/finances/{txId}": { "schema": { "$ref": "#/entities/FinanceTx" }, "description": "Confidential financial ledger in FBu restricted to authorized financial roles." },
+    "/partners/{partnerId}": { "schema": { "$ref": "#/entities/PartnerItem" }, "description": "Sponsors and cultural partner profiles." },
+    "/documents/{docId}": { "schema": { "$ref": "#/entities/DocumentItem" }, "description": "Official organizational document archive." },
+    "/gallery/{mediaId}": { "schema": { "$ref": "#/entities/GalleryItem" }, "description": "Photo and video gallery showcase." },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/TaskItem" }, "description": "Commission and department tasks." },
+    "/messages/{msgId}": { "schema": { "$ref": "#/entities/MessageItem" }, "description": "Internal group channel and direct messages." },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/BrandingSettings" }, "description": "Publicly readable branding configuration managed by admins." },
+    "/notifications/{notifId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "User-scoped notifications." },
+    "/bookmarks/{bookmarkId}": { "schema": { "$ref": "#/entities/BookmarkItem" }, "description": "User-scoped saved publication bookmarks." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLogItem" }, "description": "Immutable admin audit log records." },
+    "/events/{eventId}/reports/{reportId}": { "schema": { "$ref": "#/entities/EventReport" }, "description": "Post-event and meeting outcome reports." },
+    "/ai_conversations/{convId}": { "schema": { "$ref": "#/entities/AiConversation" }, "description": "Owner-private UAT AI assistant conversations." },
+    "/ai_conversations/{convId}/messages/{msgId}": { "schema": { "$ref": "#/entities/AiMessage" }, "description": "Owner-private UAT AI conversation messages." },
+    "/ai_usage_logs/{logId}": { "schema": { "$ref": "#/entities/AiUsageLog" }, "description": "Privacy-safe UAT AI usage metadata logs." },
+    "/ai_modes/{modeId}": { "schema": { "$ref": "#/entities/AiMode" }, "description": "Specialized UAT AI modes configuration." },
+    "/ai_knowledge_documents/{docId}": { "schema": { "$ref": "#/entities/AiKnowledgeDocument" }, "description": "Verified and pending organizational knowledge base entries." },
+    "/ai_knowledge_chunks/{chunkId}": { "schema": { "$ref": "#/entities/AiKnowledgeChunk" }, "description": "Chunked and embedded RAG knowledge records." },
+    "/ai_social_posts/{postId}": { "schema": { "$ref": "#/entities/AiSocialPost" }, "description": "Indexed official Instagram and Facebook posts with exact publication URLs." },
+    "/ai_sources/{sourceId}": { "schema": { "$ref": "#/entities/AiSource" }, "description": "Knowledge source synchronization status." },
+    "/ai_source_sync_logs/{logId}": { "schema": { "$ref": "#/entities/AiSourceSyncLog" }, "description": "Synchronization audit trail." },
+    "/ai_feedback/{feedbackId}": { "schema": { "$ref": "#/entities/AiFeedback" }, "description": "User feedback on UAT AI responses." },
+    "/ai_settings/{settingId}": { "schema": { "$ref": "#/entities/AiSettings" }, "description": "Global UAT AI platform configuration." },
+    "/ai_document_reviews/{reviewId}": { "schema": { "$ref": "#/entities/AiDocumentReview" }, "description": "Review decisions on imported AI knowledge items." },
+    "/donations/{donationId}": { "schema": { "$ref": "#/entities/Donation" }, "description": "Confidential Lumicash and Bitcoin Lightning donation records." },
+    "/donation_settings/{settingId}": { "schema": { "$ref": "#/entities/DonationSettings" }, "description": "Public non-secret donation instructions managed by Super Admin." },
+    "/donation_reports/{reportId}": { "schema": { "$ref": "#/entities/DonationReport" }, "description": "Transparency and donation utilization reports." },
+    "/donation_public_stats/{statId}": { "schema": { "$ref": "#/entities/DonationPublicStats" }, "description": "Verified aggregate FBu and sats donation totals." },
+    "/donation_public_supporters/{supporterId}": { "schema": { "$ref": "#/entities/DonationPublicSupporter" }, "description": "Consented public supporter credits without PII." },
+    "/donation_error_logs/{errorId}": { "schema": { "$ref": "#/entities/DonationErrorLog" }, "description": "Restricted payment provider error logs." }
+  }
+}

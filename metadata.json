@@ -1,0 +1,6 @@
+{
+  "name": "UMURUNDI ART MANAGER",
+  "description": "Official digital management platform, artistic showcase, and social community ecosystem for UMURUNDI ARTS TEAM (Burundi). Developed by PEKDEV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
